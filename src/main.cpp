@@ -9,21 +9,21 @@
 int main(int argc, char *argv[])
 {
 
-    std::cout << "hello adr chip8" << std::endl;
-    printf("Program name is: %s\n", argv[0]);
+    // std::cout << "hello adr chip8" << std::endl;
+    // printf("Program name is: %s\n", argv[0]);
 
     if (argc == 1)
     {
-        printf("No extra command line arguments passed other than program name\n");
+        // printf("No extra command line arguments passed other than program name\n");
         return 1;
     }
     else
     {
-        printf("Number of arguments: %d\n", argc);
-        printf("The arguments are:\n");
+        // printf("Number of arguments: %d\n", argc);
+        // printf("The arguments are:\n");
         for (int i = 1; i < argc; i++)
         {
-            printf("Argument %d: %s\n", i, argv[i]);
+            // printf("Argument %d: %s\n", i, argv[i]);
         }
     }
 
@@ -46,12 +46,56 @@ int main(int argc, char *argv[])
  
     
     Chip8 chip8;
-
+    
     // copyt to memeory location 
     copyToMemory(buffer,chip8.memory);
 //    printMemory(chip8.memory + 0x200, 256);
     //fetch opcode 
-    chip8.fetchOpcode(chip8.memory,chip8.opcode,chip8.pc);
+    // chip8.fetchOpcode(chip8.memory,chip8.opcode,chip8.pc);
+    // chip8.decodeOpcode(chip8.opcode);
+
+    if (SDL_Init(SDL_INIT_VIDEO) < 0)
+{
+    std::cout << "SDL Init Failed: " << SDL_GetError() << "\n";
+    return -1;
+}
+
+    MyDisplay myDisplay;
+    MyKeybord myKeybord;
+     bool running = true;
+     SDL_Event event;
+
+     
+ bool step = false;
+
+while (running)
+{
+    while (SDL_PollEvent(&event))
+    {
+        if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_SPACE)
+        {
+            step = true;
+        }
+
+        myKeybord.handleInput(event, chip8.keypad, running);
+    }
+
+    // if (step)
+    // {
+        chip8.fetchOpcode(chip8.memory, chip8.opcode, chip8.pc);
+        chip8.decodeOpcode(chip8.opcode);
+
+    //     step = false;
+    // }
+
+    myDisplay.drawGraphics(chip8.display);
+
+    SDL_Delay(16);
+}
+
+    SDL_Quit();
+    // myDisplay.drawGraphics(chip8.display);
+
 
     return 0;
 }
